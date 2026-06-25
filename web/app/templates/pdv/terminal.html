@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDV - Frente de Caixa | SENAI Alagoas</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f1f5f9;
+        }
+        /* Remover setas nativas de inputs numéricos */
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    </style>
+</head>
+<body class="h-screen flex flex-col justify-between overflow-hidden text-slate-800">
+
+    <header class="bg-slate-900 text-white px-6 py-3 flex justify-between items-center shadow-md">
+        <div class="flex items-center space-x-4">
+            <span class="text-xl font-bold tracking-wider text-sky-400">SENAI | PDV</span>
+            <span class="bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-semibold px-2.5 py-1 rounded-full flex items-center gap-1.5">
+                <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                Caixa Aberto
+            </span>
+        </div>
+        <div class="text-sm text-slate-400">
+            Operador: <span class="text-slate-200 font-semibold">Gustavo</span>
+        </div>
+    </header>
+
+    <main class="flex-1 p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 overflow-hidden h-[calc(100vh-120px)]">
+        
+        <section class="lg:col-span-8 flex flex-col space-y-4 h-full overflow-hidden">
+            
+            <div class="bg-white p-4 rounded-xl shadow-xs border border-slate-200">
+                <label for="busca-produto" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
+                    [F2] Código de Barras ou Nome do Produto
+                </label>
+                <div class="relative">
+                    <input type="text" id="busca-produto" placeholder="Digite o código ou nome e pressione ENTER" 
+                           class="w-full bg-slate-50 text-xl font-mono border border-slate-300 rounded-lg px-4 py-3 focus:outline-hidden focus:ring-2 focus:ring-sky-500 focus:bg-white transition-all" autofocus>
+                    <div class="absolute right-3 top-3.5 text-slate-400 text-sm font-semibold pointer-events-none">
+                        ⏎ ENTER
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-xs border border-slate-200 flex-1 flex flex-col overflow-hidden">
+                <div class="overflow-x-auto flex-1">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-600 text-xs font-semibold uppercase tracking-wider sticky top-0 border-b border-slate-200">
+                                <th class="p-4 w-12 text-center">Item</th>
+                                <th class="p-4 w-32">Código</th>
+                                <th class="p-4">Descrição</th>
+                                <th class="p-4 w-24 text-center">Qtd</th>
+                                <th class="p-4 w-32 text-right">Vlr. Unit</th>
+                                <th class="p-4 w-32 text-right">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lista-itens" class="divide-y divide-slate-100 font-medium text-slate-700">
+                            <tr id="carrinho-vazio">
+                                <td colspan="6" class="p-12 text-center text-slate-400 italic">
+                                    Nenhum item bipado. Comece digitando um produto acima.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section class="lg:col-span-4 flex flex-col justify-between h-full space-y-4">
+            
+            <div class="bg-slate-900 text-white rounded-xl p-6 shadow-md flex flex-col justify-between flex-1">
+                <div>
+                    <div class="border-b border-slate-800 pb-4 mb-4">
+                        <span class="text-xs uppercase tracking-widest text-slate-400 block mb-1">Último Item Bipado</span>
+                        <div id="ultimo-item-nome" class="text-xl font-bold truncate text-sky-400">-</div>
+                        <div id="ultimo-item-detalhe" class="text-sm text-slate-400 mt-1">Qtd: 0 x R$ 0,00</div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div class="flex justify-between text-slate-400">
+                            <span>Subtotal</span>
+                            <span id="resumo-subtotal" class="font-mono">R$ 0,00</span>
+                        </div>
+                        <div class="flex justify-between text-slate-400">
+                            <span>Descontos</span>
+                            <span class="font-mono text-amber-400">R$ 0,00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-6 border-t border-slate-800 pt-4">
+                    <span class="text-xs uppercase tracking-widest text-slate-400 block mb-1">Total Geral</span>
+                    <div id="total-geral" class="text-5xl font-black font-mono tracking-tight text-emerald-400 text-right">
+                        R$ 0,00
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-4 rounded-xl shadow-xs border border-slate-200 space-y-2">
+                <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
+                    [F10] Finalizar Venda
+                </span>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="fecharVenda('Dinheiro')" class="bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 p-3 rounded-lg text-left font-bold border border-slate-200 hover:border-emerald-300 transition-all cursor-pointer">
+                        <span class="block text-xs font-mono text-slate-400 font-normal">F6</span> Dinheiro
+                    </button>
+                    <button onclick="fecharVenda('Pix')" class="bg-slate-100 hover:bg-sky-50 text-slate-700 hover:text-sky-700 p-3 rounded-lg text-left font-bold border border-slate-200 hover:border-sky-300 transition-all cursor-pointer">
+                        <span class="block text-xs font-mono text-slate-400 font-normal">F7</span> Pix
+                    </button>
+                    <button onclick="fecharVenda('Cartão de Crédito')" class="col-span-2 bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 p-3 rounded-lg text-left font-bold border border-slate-200 hover:border-indigo-300 transition-all cursor-pointer">
+                        <span class="block text-xs font-mono text-slate-400 font-normal">F8</span> Cartão (Crédito/Débito)
+                    </button>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <footer class="bg-slate-800 text-slate-300 px-6 py-2 text-xs font-mono flex gap-6 border-t border-slate-700">
+        <div><span class="bg-slate-700 px-1.5 py-0.5 rounded text-white font-bold mr-1">F2</span> Buscar Campo</div>
+        <div><span class="bg-slate-700 px-1.5 py-0.5 rounded text-white font-bold mr-1">F10</span> Concluir Venda</div>
+        <div class="ml-auto text-slate-400">SENAI Alagoas · Projeto Integrador 2026</div>
+    </footer>
+
+    <script>
+        // Banco fictício local apenas para simular a busca rápida enquanto a API FastAPI não está integrada
+        const PRODUTOS_MOCK = {
+            "789100010": { nome: "Coca-Cola Lata 350ml", preco: 4.50 },
+            "789200020": { nome: "Salgadinho Doritos 140g", preco: 9.90 },
+            "789300030": { nome: "Chocolate Barra Lacta 90g", preco: 6.80 },
+            "1": { nome: "Pão de Forma Tradicional", preco: 7.49 }
+        };
+
+        let carrinho = [];
+        const inputBusca = document.getElementById('busca-produto');
+        const listaItens = document.getElementById('lista-itens');
+        const carrinhoVazio = document.getElementById('carrinho-vazio');
+
+        // Escuta atalhos globais de teclado
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'F2') {
+                e.preventDefault();
+                inputBusca.focus();
+            }
+            if (e.key === 'F10') {
+                e.preventDefault();
+                fecharVenda('Geral');
+            }
+        });
+
+        // Evento de "Bipar" ou dar Enter no campo
+        inputBusca.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                const termo = inputBusca.value.trim();
+                if (!termo) return;
+
+                // Tenta achar pelo código exato, se não, simula um genérico
+                let produto = PRODUTOS_MOCK[termo];
+                
+                if (!produto) {
+                    // Se não achou no mock, gera um produto genérico para teste
+                    produto = { nome: "Produto Teste " + termo, preco: Math.random() * 50 + 2 };
+                }
+
+                adicionarAoCarrinho(termo, produto);
+                inputBusca.value = ''; // Limpa campo
+            }
+        });
+
+        function adicionarAoCarrinho(codigo, produto) {
+            if (carrinhoVazio) {
+                carrinhoVazio.style.display = 'none';
+            }
+
+            // Verifica se o item já existe no carrinho para incrementar a quantidade
+            const itemExistente = carrinho.find(item => item.codigo === codigo);
+            
+            if (itemExistente) {
+                itemExistente.qtd++;
+                itemExistente.subtotal = itemExistente.qtd * itemExistente.preco;
+            } else {
+                carrinho.push({
+                    item: carrinho.length + 1,
+                    codigo: codigo,
+                    nome: produto.nome,
+                    qtd: 1,
+                    preco: produto.preco,
+                    subtotal: produto.preco
+                });
+            }
+
+            atualizarTela(carrinho[carrinho.length - 1] || itemExistente);
+        }
+
+        function atualizarTela(ultimoItem) {
+            // Renderiza tabela
+            listaItens.innerHTML = '';
+            let total = 0;
+
+            carrinho.forEach(i => {
+                total += i.subtotal;
+                const row = document.createElement('tr');
+                row.className = "hover:bg-slate-50 transition-colors";
+                row.innerHTML = `
+                    <td class="p-4 text-center text-slate-400 font-mono text-sm">${i.item}</td>
+                    <td class="p-4 font-mono text-sm text-slate-500">${i.codigo}</td>
+                    <td class="p-4 text-slate-900 font-semibold">${i.nome}</td>
+                    <td class="p-4 text-center font-mono">${i.qtd}</td>
+                    <td class="p-4 text-right font-mono text-slate-500">R$ ${i.preco.toFixed(2)}</td>
+                    <td class="p-4 text-right font-mono font-bold text-slate-900">R$ ${i.subtotal.toFixed(2)}</td>
+                `;
+                listaItens.appendChild(row);
+            });
+
+            // Atualiza painel direito
+            if(ultimoItem) {
+                document.getElementById('ultimo-item-nome').innerText = ultimoItem.nome;
+                document.getElementById('ultimo-item-detalhe').innerText = `Qtd: ${ultimoItem.qtd} x R$ ${ultimoItem.preco.toFixed(2)}`;
+            }
+
+            document.getElementById('resumo-subtotal').innerText = `R$ ${total.toFixed(2)}`;
+            document.getElementById('total-geral').innerText = `R$ ${total.toFixed(2)}`;
+        }
+
+        function fecharVenda(metodo) {
+            if (carrinho.length === 0) {
+                alert("O carrinho está vazio!");
+                return;
+            }
+            const total = carrinho.reduce((acc, i) => acc + i.subtotal, 0);
+            
+            // Exemplo de payload pronto que você vai enviar via fetch() para o Flask/FastAPI futuramente
+            const vendaPayload = {
+                forma_pagamento: metodo,
+                total_venda: total,
+                itens: carrinho.map(i => ({ codigo: i.codigo, quantidade: i.qtd }))
+            };
+
+            alert(`Venda finalizada com sucesso!\\nMeio: ${metodo}\\nTotal: R$ ${total.toFixed(2)}\\n\\nEsse JSON será enviado para a API dar baixa automática no estoque e lançar no caixa do dia!`);
+            
+            // Reseta carrinho para próxima venda
+            carrinho = [];
+            atualizarTela(null);
+            document.getElementById('ultimo-item-nome').innerText = "-";
+            document.getElementById('ultimo-item-detalhe').innerText = "Qtd: 0 x R$ 0,00";
+            listaItens.innerHTML = `<tr id="carrinho-vazio"><td colspan="6" class="p-12 text-center text-slate-400 italic">Nenhum item bipado. Comece digitando um produto acima.</td></tr>`;
+            inputBusca.focus();
+        }
+        </script>
+        <script src="{{ url_for('static', filename='js/pdv.js') }}"></script>
+</body>
+</html>
